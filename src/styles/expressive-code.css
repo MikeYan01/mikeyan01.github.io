@@ -80,7 +80,13 @@ html[data-theme='one-dark-pro'] {
  */
 
 .rehype-code-group {
+  --rcg-accent: var(--primary);
+  --rcg-border-color: var(--line-divider);
+  --rcg-focus-color: var(--primary);
+  --rcg-tab-color: var(--btn-content);
+  --rcg-tab-background-active: transparent;
   margin: 1rem 0;
+  row-gap: var(--spacing-md);
 }
 
 .rehype-code-group .rcg-tab-container {
@@ -114,11 +120,19 @@ html[data-theme='one-dark-pro'] {
   border-radius: 0.25rem;
 }
 
-/* 面板内的代码块贴合标签栏，去掉 markdown 默认的上下外边距 */
+/* 面板内不叠加 Markdown 默认的代码块外边距。 */
 .rehype-code-group .rcg-block > .expressive-code {
   margin: 0 !important;
 }
 
+@layer base {
+  @media print {
+    /* Override Tailwind Preflight's important [hidden] rule for printed tabs. */
+    .rehype-code-group .rcg-block[hidden] {
+      display: block !important;
+    }
+  }
+}
 
 /* ===== 代码块复制按钮 ===== */
 /*
@@ -228,7 +242,7 @@ html[data-theme='one-dark-pro'] {
  * 之所以要靠 .ff-copy-revealed 这个类而不是 :focus-within：
  * expressive-code 没有给 <pre> 加 tabindex，点击代码区不会产生焦点，
  * 纯 CSS 拿不到「代码块被点过」这个状态。加类的委托脚本在
- * src/layouts/MainGridLayout.astro 里。
+ * src/utils/touch-copy-utils.ts 里。
  *
  * 隐藏期间一并关掉 pointer-events，避免误触到看不见的按钮。
  */

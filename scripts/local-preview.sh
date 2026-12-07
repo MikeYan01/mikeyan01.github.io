@@ -5,4 +5,5 @@ export ASTRO_TELEMETRY_DISABLED=1
 if [ "$#" -eq 0 ]; then
 	set -- preview:local
 fi
-exec node .local-tools/node_modules/pnpm/bin/pnpm.cjs "$@"
+export PATH="$PWD/.local-tools/node_modules/.bin:$PATH"
+exec pnpm "$@"

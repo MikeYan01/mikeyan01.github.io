@@ -1,6 +1,23 @@
 /* Layout 基础布局样式（从 Layout.astro 内联 <style is:global> 迁出） */
 
 @layer components {
+  .page-frame {
+    width: 100%;
+    max-width: var(--page-width);
+  }
+
+  @media (min-width: 1280px) and (orientation: landscape) {
+    .page-frame {
+      width: 96vw;
+    }
+  }
+
+  @media (min-width: 1280px) and (orientation: portrait) {
+    .page-frame {
+      width: min(92vw, 100rem);
+    }
+  }
+
   /* 留出导航栏和正文之间的间距；沉浸阅读可覆盖 --content-top。 */
   .content-panel {
     position: absolute;

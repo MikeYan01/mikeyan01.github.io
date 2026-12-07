@@ -1,7 +1,18 @@
-import { siteConfig } from "../config";
+import { siteConfig } from "../config/siteConfig";
+
+const siteDateFormatter = new Intl.DateTimeFormat("sv-SE", {
+	timeZone: siteConfig.timezone || undefined,
+	year: "numeric",
+	month: "2-digit",
+	day: "2-digit",
+});
 
 export function formatDateToYYYYMMDD(date: Date): string {
-	return date.toISOString().substring(0, 10);
+	// Astro parses date-only frontmatter as UTC midnight; keep that calendar day.
+	const iso = date.toISOString();
+	return iso.endsWith("T00:00:00.000Z")
+		? iso.slice(0, 10)
+		: siteDateFormatter.format(date);
 }
 
 // 国际化日期格式化函数

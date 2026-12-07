@@ -3,6 +3,7 @@ import { siteConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import { getSortedPostsList } from "@/utils/content-utils";
+import { formatDateToYYYYMMDD } from "@/utils/date-utils";
 import { getPostUrlBySlug, url } from "@/utils/url-utils";
 
 // 归档列表：全量按年分组，服务端渲染。筛选（?tag=/?category=/?uncategorized）
@@ -12,12 +13,16 @@ const sortedPostsList = await getSortedPostsList();
 // 严格按发布时间倒序（不受置顶影响），镜像原 Svelte 版行为
 const posts = sortedPostsList
 	.slice()
-	.sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
+	.sort((a, b) => b.data.published.getTime() - a.data.published.getTime())
+	.map((post) => ({
+		...post,
+		date: formatDateToYYYYMMDD(post.data.published),
+	}));
 
 // 按年份分组
 const grouped = new Map<number, typeof posts>();
 for (const post of posts) {
-	const year = post.data.published.getFullYear();
+	const year = Number(post.date.slice(0, 4));
 	if (!grouped.has(year)) grouped.set(year, []);
 	grouped.get(year)?.push(post);
 }
@@ -28,12 +33,6 @@ const groups = Array.from(grouped.entries())
 // 初始折叠规则：foldArticle 非 false 且多于一年时，除首年外全部折叠
 const foldArticle = siteConfig.foldArticle !== false;
 const collapseAllButFirst = foldArticle && groups.length > 1;
-
-function formatDate(date: Date) {
-	const month = (date.getMonth() + 1).toString().padStart(2, "0");
-	const day = date.getDate().toString().padStart(2, "0");
-	return `${month}-${day}`;
-}
 
 function formatTag(tagList: string[]) {
 	return tagList.map((t) => `#${t}`).join(" ");
@@ -113,7 +112,7 @@ const foldOnFilter = collapseAllButFirst;
               <div class="flex flex-row justify-start items-center h-full">
                 {/* date */}
                 <div class="w-[15%] md:w-[10%] transition text-sm text-right text-50">
-                  {formatDate(post.data.published)}
+                  {post.date.slice(5)}
                 </div>
 
                 {/* dot and line */}

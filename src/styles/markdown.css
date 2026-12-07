@@ -96,6 +96,10 @@
     }
   }
 
+  :not(pre) > code {
+    white-space: break-spaces;
+  }
+
   .expressive-code {
     @apply my-4;
   }

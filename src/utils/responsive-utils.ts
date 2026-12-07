@@ -137,15 +137,9 @@ export function computeGridColumns(input: GridColumnsInput): GridColumnVars {
 	const rightIn =
 		sidebarActive && input.hasRightWidgets && input.position !== "left";
 
-	// 平板端：position 为 both 时只显示 tabletSidebar 指定的那一侧
-	const mdLeft =
-		leftIn &&
-		(input.position === "left" ||
-			(input.position === "both" && input.tabletSidebar === "left"));
-	const mdRight =
-		rightIn &&
-		(input.position === "right" ||
-			(input.position === "both" && input.tabletSidebar === "right"));
+	// 平板只显示一列；仅当两侧都有可见组件时才需要按偏好选择。
+	const mdLeft = leftIn && (!rightIn || input.tabletSidebar === "left");
+	const mdRight = rightIn && (!leftIn || input.tabletSidebar === "right");
 
 	// 侧栏已启用但本断点无侧栏列 → 内容栏按比例收窄；比例钳到 [0,1]，1 即不收窄
 	// 闸门用 enabled 而非 sidebarActive：enable: false 时仍铺满。md 与 xl 需各自判定
